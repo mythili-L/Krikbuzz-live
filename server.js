@@ -1556,7 +1556,8 @@ const rawWsClients = new Map();
 const rawWebSocketServer = new WebSocketServer({ noServer: true });
 
 function sendRawWs(client, payload) {
-  if (!client.socket || client.socket.readyState !== WebSocket.OPEN) return false;
+  if (!client.socket || client.socket.readyState !== WebSocket.OPEN)
+    return false;
   try {
     client.socket.send(JSON.stringify(payload));
     return true;
@@ -1607,7 +1608,10 @@ function broadcastBall(matchId, event) {
 server.on('upgrade', (request, socket, head) => {
   let pathname;
   try {
-    pathname = new URL(request.url, `http://${request.headers.host || 'localhost'}`).pathname;
+    pathname = new URL(
+      request.url,
+      `http://${request.headers.host || 'localhost'}`
+    ).pathname;
   } catch {
     socket.destroy();
     return;
@@ -1630,10 +1634,13 @@ rawWebSocketServer.on('connection', (ws, request) => {
   const matchId = String(url.searchParams.get('matchId') || '');
   const since = Number(url.searchParams.get('since') || 0);
   if (!matchId || !Number.isSafeInteger(since) || since < 0) {
-    sendRawWs({ socket: ws }, {
-      type: 'error',
-      error: 'matchId and a valid non-negative since value are required',
-    });
+    sendRawWs(
+      { socket: ws },
+      {
+        type: 'error',
+        error: 'matchId and a valid non-negative since value are required',
+      }
+    );
     ws.close(1008, 'Invalid matchId or since');
     return;
   }
@@ -1657,7 +1664,10 @@ rawWebSocketServer.on('connection', (ws, request) => {
   addRawWsClient(matchId, client);
   const highWaterSeq = match.seq;
   const replayBalls = balls
-    .filter((ball) => ball.matchId === matchId && ball.seq > since && ball.seq <= highWaterSeq)
+    .filter(
+      (ball) =>
+        ball.matchId === matchId && ball.seq > since && ball.seq <= highWaterSeq
+    )
     .sort((a, b) => a.seq - b.seq);
 
   sendRawWs(client, {
@@ -1676,7 +1686,12 @@ rawWebSocketServer.on('connection', (ws, request) => {
   // Flush buffered live events in order, without replay duplicates.
   client.buffer.sort((a, b) => a.seq - b.seq);
   for (const ball of client.buffer) {
-    if (!ball || !Number.isSafeInteger(ball.seq) || ball.seq <= client.lastSentSeq) continue;
+    if (
+      !ball ||
+      !Number.isSafeInteger(ball.seq) ||
+      ball.seq <= client.lastSentSeq
+    )
+      continue;
     if (!sendRawWs(client, { type: 'ball', ball })) break;
     client.lastSentSeq = ball.seq;
   }
@@ -1944,7 +1959,9 @@ function startSimulator() {
 // ======================================================
 
 async function startServer() {
-  await initializeDemoUsers();
+  if (process.env.NODE_ENV !== 'production') {
+    await initializeDemoUsers();
+  }
 
   const match = initializeMatch();
 
