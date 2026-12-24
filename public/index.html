@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Krikbuzz Live | Live Cricket Match Centre</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        background: radial-gradient(
+            circle at top left,
+            #18352a 0%,
+            transparent 35%
+          ),
+          radial-gradient(circle at bottom right, #182b24 0%, transparent 35%),
+          #080d0b;
+        min-height: 100vh;
+      }
+
+      .live-dot {
+        animation: pulse 1.5s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+        }
+        50% {
+          opacity: 0.6;
+          box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
+        }
+      }
+
+      .role-card {
+        transition: transform 0.25s ease, border-color 0.25s ease;
+      }
+
+      .role-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .hidden-panel {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body class="text-white">
+    <!-- HEADER -->
+    <header class="max-w-6xl mx-auto px-5 py-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <span class="text-green-400">Krikbuzz</span> Live
+          </h1>
+
+          <p class="text-gray-400 text-sm mt-1">
+            Live Cricket Match Centre with AI
+          </p>
+        </div>
+
+        <div
+          class="flex items-center gap-2 bg-green-500/10 border border-green-500/30 px-4 py-2 rounded-full"
+        >
+          <span class="live-dot w-2.5 h-2.5 rounded-full bg-green-400"></span>
+          <span class="text-green-400 text-xs font-bold tracking-widest">
+            LIVE
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="max-w-5xl mx-auto px-5 pt-12 pb-16">
+      <!-- HEADING -->
+      <section class="text-center mb-10">
+        <p
+          class="text-green-400 text-sm font-semibold tracking-widest uppercase mb-3"
+        >
+          Welcome to Krikbuzz Live
+        </p>
+
+        <h2 class="text-4xl sm:text-5xl font-extrabold mb-4">Who are you?</h2>
+
+        <p class="text-gray-400 text-base sm:text-lg">
+          Choose your role to continue
+        </p>
+      </section>
+
+      <!-- ROLE CARDS -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- ADMIN CARD -->
+        <div
+          class="role-card bg-[#171b1a] border border-red-500/40 rounded-3xl p-6 sm:p-8 shadow-xl"
+        >
+          <div class="flex items-center justify-between mb-5">
+            <div
+              class="w-16 h-16 flex items-center justify-center rounded-2xl bg-red-500/15 text-4xl"
+            >
+              🛡️
+            </div>
+
+            <span
+              class="text-xs font-bold tracking-widest text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-full"
+            >
+              ADMIN ACCESS
+            </span>
+          </div>
+
+          <h3 class="text-3xl font-bold text-red-400 mb-2">Admin</h3>
+
+          <p class="text-gray-400 mb-6">
+            Control match, simulator, users & moderation.
+          </p>
+
+          <!-- ADMIN DEMO CREDENTIALS -->
+          <div class="bg-black/40 border border-red-500/20 rounded-xl p-4 mb-6">
+            <p class="text-xs text-red-400 font-bold tracking-wider mb-3">
+              DEMO ADMIN CREDENTIALS
+            </p>
+
+            <div class="text-sm space-y-2">
+              <p>
+                <span class="text-gray-500">Email:</span>
+                <span class="text-gray-200 ml-1">admin@krikbuzz.com</span>
+              </p>
+
+              <p>
+                <span class="text-gray-500">Password:</span>
+                <span class="text-gray-200 ml-1">Admin@2026</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- ADMIN BUTTONS -->
+          <div class="space-y-3">
+            <button
+              id="demoAdminBtn"
+              type="button"
+              class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3.5 px-4 rounded-xl transition"
+            >
+              Login as Demo Admin
+            </button>
+
+            <button
+              id="adminLoginBtn"
+              type="button"
+              class="w-full bg-transparent border border-red-500/50 hover:bg-red-500/10 text-red-300 font-semibold py-3.5 px-4 rounded-xl transition"
+            >
+              Admin Login
+            </button>
+          </div>
+        </div>
+
+        <!-- FAN CARD -->
+        <div
+          class="role-card bg-[#171b1a] border border-green-500/40 rounded-3xl p-6 sm:p-8 shadow-xl"
+        >
+          <div class="flex items-center justify-between mb-5">
+            <div
+              class="w-16 h-16 flex items-center justify-center rounded-2xl bg-green-500/15 text-4xl"
+            >
+              🏏
+            </div>
+
+            <span
+              class="text-xs font-bold tracking-widest text-green-400 bg-green-500/10 border border-green-500/20 px-3 py-1.5 rounded-full"
+            >
+              FAN ACCESS
+            </span>
+          </div>
+
+          <h3 class="text-3xl font-bold text-green-400 mb-2">Fan</h3>
+
+          <p class="text-gray-400 mb-6">Watch live, predict, chat & ask AI.</p>
+
+          <!-- FAN DEMO CREDENTIALS -->
+          <div
+            class="bg-black/40 border border-green-500/20 rounded-xl p-4 mb-6"
+          >
+            <p class="text-xs text-green-400 font-bold tracking-wider mb-3">
+              DEMO FAN CREDENTIALS
+            </p>
+
+            <div class="text-sm space-y-2">
+              <p>
+                <span class="text-gray-500">Email:</span>
+                <span class="text-gray-200 ml-1">fan@krikbuzz.com</span>
+              </p>
+
+              <p>
+                <span class="text-gray-500">Password:</span>
+                <span class="text-gray-200 ml-1">Fan@2026</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- FAN BUTTONS -->
+          <div class="space-y-3">
+            <button
+              id="demoFanBtn"
+              type="button"
+              class="w-full bg-green-500 hover:bg-green-600 text-black font-bold py-3.5 px-4 rounded-xl transition"
+            >
+              Login as Demo Fan
+            </button>
+
+            <button
+              id="fanLoginBtn"
+              type="button"
+              class="w-full bg-transparent border border-green-500/50 hover:bg-green-500/10 text-green-300 font-semibold py-3.5 px-4 rounded-xl transition"
+            >
+              Fan Login / Sign Up
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIGNUP MESSAGE -->
+      <p class="text-center text-gray-400 text-sm mt-8">
+        New Fan?
+        <span class="text-green-400 font-semibold">
+          Sign Up in 10 seconds
+        </span>
+        - Name, Email, Password only
+      </p>
+
+      <!-- AUTHENTICATION PANEL -->
+      <section
+        id="authPanel"
+        class="hidden-panel max-w-md mx-auto mt-10 bg-[#171b1a] border border-gray-700 rounded-2xl p-6 sm:p-8"
+      >
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <p
+              id="authRoleLabel"
+              class="text-green-400 text-xs font-bold tracking-widest uppercase"
+            >
+              Fan Access
+            </p>
+
+            <h3 id="authTitle" class="text-2xl font-bold mt-1">Login</h3>
+          </div>
+
+          <button
+            id="closeAuthBtn"
+            type="button"
+            class="text-gray-400 hover:text-white text-2xl"
+            aria-label="Close login panel"
+          >
+            &times;
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginEmail" class="block text-sm text-gray-300 mb-2">
+              Email
+            </label>
+
+            <input
+              id="loginEmail"
+              name="email"
+              type="email"
+              required
+              autocomplete="username"
+              placeholder="Enter your email"
+              class="w-full bg-black/40 border border-gray-700 focus:border-green-500 outline-none rounded-xl px-4 py-3 text-white"
+            />
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-sm text-gray-300 mb-2">
+              Password
+            </label>
+
+            <input
+              id="loginPassword"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              class="w-full bg-black/40 border border-gray-700 focus:border-green-500 outline-none rounded-xl px-4 py-3 text-white"
+            />
+          </div>
+
+          <p id="loginError" class="text-red-400 text-sm" role="alert"></p>
+
+          <button
+            id="loginSubmitBtn"
+            type="submit"
+            class="w-full bg-green-500 hover:bg-green-600 text-black font-bold py-3 rounded-xl transition"
+          >
+            Login
+          </button>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form id="signupForm" class="hidden-panel space-y-4">
+          <div>
+            <label for="signupName" class="block text-sm text-gray-300 mb-2">
+              Full Name
+            </label>
+
+            <input
+              id="signupName"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="Enter your name"
+              class="w-full bg-black/40 border border-gray-700 focus:border-green-500 outline-none rounded-xl px-4 py-3 text-white"
+            />
+          </div>
+
+          <div>
+            <label for="signupEmail" class="block text-sm text-gray-300 mb-2">
+              Email
+            </label>
+
+            <input
+              id="signupEmail"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="Enter your email"
+              class="w-full bg-black/40 border border-gray-700 focus:border-green-500 outline-none rounded-xl px-4 py-3 text-white"
+            />
+          </div>
+
+          <div>
+            <label
+              for="signupPassword"
+              class="block text-sm text-gray-300 mb-2"
+            >
+              Password
+            </label>
+
+            <input
+              id="signupPassword"
+              name="password"
+              type="password"
+              required
+              minlength="6"
+              autocomplete="new-password"
+              placeholder="Create a password"
+              class="w-full bg-black/40 border border-gray-700 focus:border-green-500 outline-none rounded-xl px-4 py-3 text-white"
+            />
+          </div>
+
+          <p id="signupError" class="text-red-400 text-sm" role="alert"></p>
+
+          <button
+            id="signupSubmitBtn"
+            type="submit"
+            class="w-full bg-green-500 hover:bg-green-600 text-black font-bold py-3 rounded-xl transition"
+          >
+            Create Fan Account
+          </button>
+        </form>
+
+        <!-- SWITCH LOGIN / SIGNUP -->
+        <div id="authSwitch" class="text-center text-sm text-gray-400 mt-5">
+          <span id="authSwitchText"> New Fan? </span>
+
+          <button
+            id="switchAuthBtn"
+            type="button"
+            class="text-green-400 font-semibold hover:underline ml-1"
+          >
+            Sign Up
+          </button>
+        </div>
+      </section>
+
+      <!-- GLOBAL MESSAGE -->
+      <p
+        id="landingMessage"
+        class="text-center text-sm mt-5 text-red-400"
+        role="alert"
+        aria-live="polite"
+      ></p>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/10 py-6 px-5 text-center">
+      <p class="text-gray-500 text-xs">
+        © 2026 Krikbuzz Live. Live Cricket. Smarter Insights.
+      </p>
+    </footer>
+
+    <!-- FRONTEND LOGIC -->
+    <script src="/app.js"></script>
+  </body>
+</html>
