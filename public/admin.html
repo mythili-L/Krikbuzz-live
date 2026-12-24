@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Krikbuzz Live | Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        background: #080d0b;
+        color: #f3f4f6;
+        font-family: Arial, sans-serif;
+      }
+
+      .panel {
+        background: #111a16;
+        border: 1px solid #26362e;
+        border-radius: 16px;
+      }
+
+      .green {
+        color: #22c55e;
+      }
+      .muted {
+        color: #9ca3af;
+      }
+
+      .action {
+        background: #16a34a;
+        color: white;
+        padding: 11px 16px;
+        border-radius: 9px;
+        font-weight: bold;
+      }
+
+      .action:disabled,
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .delete-btn {
+        background: #7f1d1d;
+        color: #fecaca;
+        padding: 7px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen">
+    <!-- HEADER -->
+    <header class="border-b border-green-900 px-5 py-4">
+      <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
+        <div>
+          <h1 class="text-xl font-bold">
+            🏏 Krikbuzz <span class="green">Live</span>
+          </h1>
+          <p class="text-xs muted">Administrator Control Centre</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="adminName" class="text-sm green">Admin</span>
+
+          <button
+            id="logoutBtn"
+            class="border border-red-500 text-red-400 px-3 py-2 rounded-lg text-sm"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-7">
+      <!-- PAGE HEADING -->
+      <div class="mb-7">
+        <p class="green text-sm font-bold">ADMIN CONTROL PANEL</p>
+        <h2 class="text-3xl font-bold mt-2">Match Dashboard</h2>
+        <p class="muted text-sm mt-2">
+          Monitor the live match and control the demo simulator.
+        </p>
+      </div>
+
+      <!-- MATCH SUMMARY -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="panel p-5">
+          <p class="muted text-sm">Match</p>
+          <h3 class="text-xl font-bold mt-2">India vs Australia</h3>
+        </div>
+
+        <div class="panel p-5">
+          <p class="muted text-sm">Current Innings</p>
+          <h3 id="innings" class="text-2xl font-bold green mt-2">1</h3>
+        </div>
+
+        <div class="panel p-5">
+          <p class="muted text-sm">Match Status</p>
+          <h3 id="matchStatus" class="text-xl font-bold green mt-2">
+            Connecting...
+          </h3>
+        </div>
+      </section>
+
+      <!-- LIVE SCOREBOARD -->
+      <section class="panel p-6 mb-6">
+        <div class="flex justify-between items-center flex-wrap gap-3">
+          <div>
+            <p class="muted text-sm">LIVE SCORE</p>
+            <h2 id="score" class="text-5xl font-bold mt-2">0/0</h2>
+            <p id="teams" class="muted mt-2">
+              India batting · Australia bowling
+            </p>
+          </div>
+
+          <div class="text-right">
+            <p class="muted text-sm">OVERS</p>
+            <h2 id="overs" class="text-3xl font-bold mt-2">0.0</h2>
+
+            <p class="muted text-sm mt-2">
+              Run rate:
+              <span id="runRate" class="green">0.00</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="border-t border-gray-700 mt-5 pt-4">
+          <p class="muted text-sm">Target</p>
+          <p id="target" class="text-xl font-bold mt-1">Not set</p>
+        </div>
+      </section>
+
+      <!-- SIMULATOR CONTROLS -->
+      <section class="panel p-6 mb-6">
+        <h3 class="text-xl font-bold mb-2">Simulator Controls</h3>
+
+        <p class="muted text-sm mb-5">
+          The demo simulator automatically generates one delivery every 3
+          seconds. You can also request one additional delivery manually.
+        </p>
+
+        <div class="flex flex-wrap gap-3">
+          <button id="simulateBtn" class="action">Simulate One Ball</button>
+
+          <button
+            id="refreshBtn"
+            class="border border-gray-600 px-4 py-3 rounded-lg"
+          >
+            Refresh Score
+          </button>
+        </div>
+
+        <p id="actionMessage" class="text-sm mt-4 muted">
+          Waiting for simulator...
+        </p>
+      </section>
+
+      <!-- USER MANAGEMENT -->
+      <section class="panel p-6 mb-6">
+        <div class="flex justify-between items-center flex-wrap gap-3 mb-5">
+          <div>
+            <h3 class="text-xl font-bold">User Management</h3>
+            <p class="muted text-sm mt-1">
+              View registered Admin and Fan accounts.
+            </p>
+          </div>
+
+          <button
+            id="loadUsersBtn"
+            class="border border-green-500 text-green-400 px-4 py-2 rounded-lg"
+          >
+            Refresh Users
+          </button>
+        </div>
+
+        <div class="mb-5">
+          <p class="muted text-sm">Total Registered Users</p>
+          <p id="totalUsers" class="text-3xl font-bold green mt-1">0</p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-gray-700 text-gray-400">
+                <th class="py-3 pr-3">Name</th>
+                <th class="py-3 pr-3">Email</th>
+                <th class="py-3 pr-3">Role</th>
+                <th class="py-3">Joined</th>
+              </tr>
+            </thead>
+
+            <tbody id="usersTable">
+              <tr>
+                <td colspan="4" class="py-4 muted">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p id="usersMessage" class="text-sm muted mt-4">
+          Waiting for user data...
+        </p>
+      </section>
+
+      <!-- CHAT MODERATION -->
+      <section class="panel p-6 mb-6">
+        <div class="flex justify-between items-center flex-wrap gap-3 mb-5">
+          <div>
+            <h3 class="text-xl font-bold">Chat Moderation</h3>
+            <p class="muted text-sm mt-1">
+              Monitor and manage messages sent by fans.
+            </p>
+          </div>
+
+          <button
+            id="loadChatBtn"
+            class="border border-green-500 text-green-400 px-4 py-2 rounded-lg"
+          >
+            Refresh Messages
+          </button>
+        </div>
+
+        <div class="mb-5">
+          <p class="muted text-sm">Recent Chat Messages</p>
+          <p id="totalChatMessages" class="text-3xl font-bold green mt-1">0</p>
+        </div>
+
+        <div id="adminChatList" class="space-y-3">
+          <p class="muted text-sm">Loading chat messages...</p>
+        </div>
+
+        <p id="chatModerationMessage" class="text-sm muted mt-4">
+          Waiting for chat data...
+        </p>
+      </section>
+
+      <!-- RECENT DELIVERIES -->
+      <section class="panel p-6">
+        <h3 class="text-xl font-bold mb-4">Recent Deliveries</h3>
+
+        <div id="ballHistory" class="space-y-3">
+          <p class="muted text-sm">Loading deliveries...</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- SOCKET.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+      // ==================================================
+      // 1. ADMIN AUTHENTICATION
+      // ==================================================
+
+      const token = localStorage.getItem('krikbuzz_token');
+
+      let adminUser = null;
+
+      try {
+        adminUser = JSON.parse(localStorage.getItem('krikbuzz_user') || 'null');
+      } catch {
+        adminUser = null;
+      }
+
+      if (!token || !adminUser || adminUser.role !== 'admin') {
+        location.replace('/index.html?error=admin');
+      } else {
+        initializeAdminDashboard();
+      }
+
+      // ==================================================
+      // 2. DASHBOARD INITIALIZATION
+      // ==================================================
+
+      function initializeAdminDashboard() {
+        document.getElementById('adminName').textContent =
+          adminUser.name || 'Admin';
+
+        // LOGOUT
+
+        function logout() {
+          localStorage.removeItem('krikbuzz_token');
+          localStorage.removeItem('krikbuzz_user');
+
+          sessionStorage.removeItem('krikbuzz_token');
+          sessionStorage.removeItem('krikbuzz_user');
+
+          location.replace('/index.html');
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+
+        // ==================================================
+        // 3. API HELPER
+        // ==================================================
+
+        async function api(endpoint, options = {}) {
+          const response = await fetch(endpoint, {
+            ...options,
+
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+              ...(options.headers || {}),
+            },
+          });
+
+          const responseText = await response.text();
+
+          let data;
+
+          try {
+            data = JSON.parse(responseText);
+          } catch {
+            throw new Error(
+              `Server returned a non-JSON response (${response.status}). Check the API route and server.`
+            );
+          }
+
+          if (!response.ok) {
+            if (response.status === 401 || response.status === 403) {
+              logout();
+            }
+
+            throw new Error(data.error || 'Request failed');
+          }
+
+          return data;
+        }
+
+        // ==================================================
+        // 4. UPDATE SCOREBOARD
+        // ==================================================
+
+        function updateScoreboard(match) {
+          document.getElementById('score').textContent = `${match.runs ?? 0}/${
+            match.wickets ?? 0
+          }`;
+
+          document.getElementById('overs').textContent = match.overs ?? '0.0';
+
+          document.getElementById('runRate').textContent =
+            match.runRate ?? '0.00';
+
+          document.getElementById('innings').textContent = match.innings ?? 1;
+
+          document.getElementById('matchStatus').textContent =
+            match.matchStatus ?? match.status ?? 'Unknown';
+
+          document.getElementById('teams').textContent = `${
+            match.battingTeam || 'India'
+          } batting · ${match.bowlingTeam || 'Australia'} bowling`;
+
+          document.getElementById('target').textContent = match.target
+            ? match.target
+            : 'Not set';
+        }
+
+        // ==================================================
+        // 5. LOAD SCORE
+        // ==================================================
+
+        async function loadScore() {
+          try {
+            const data = await api('/api/matches');
+
+            const match = data.matches.find((item) => item.id === 'demo');
+
+            if (!match) {
+              throw new Error('Demo match not found');
+            }
+
+            updateScoreboard(match);
+
+            const ballData = await api('/api/matches/demo/balls?since=0');
+
+            renderHistory(ballData.balls || []);
+          } catch (error) {
+            document.getElementById('actionMessage').textContent =
+              error.message;
+          }
+        }
+
+        // ==================================================
+        // 6. RECENT DELIVERIES
+        // ==================================================
+
+        function renderHistory(ballList) {
+          const container = document.getElementById('ballHistory');
+
+          container.innerHTML = '';
+
+          const latest = ballList.slice(-12).reverse();
+
+          if (!latest.length) {
+            const empty = document.createElement('p');
+            empty.className = 'muted text-sm';
+            empty.textContent = 'No deliveries yet.';
+
+            container.appendChild(empty);
+            return;
+          }
+
+          latest.forEach((ball) => {
+            const item = document.createElement('div');
+
+            item.className =
+              'flex justify-between items-center border-b border-gray-800 pb-3';
+
+            const description = document.createElement('span');
+
+            description.className = 'text-sm';
+
+            description.textContent = `Innings ${ball.innings} · Over ${ball.over}.${ball.ball}`;
+
+            const result = document.createElement('span');
+
+            result.className =
+              'font-bold ' + (ball.wicket ? 'text-red-400' : 'green');
+
+            result.textContent = ball.wicket
+              ? 'WICKET'
+              : `${
+                  (Number(ball.runs) || 0) + (Number(ball.extras) || 0)
+                } RUN(S)`;
+
+            item.append(description, result);
+
+            container.appendChild(item);
+          });
+        }
+
+        // ==================================================
+        // 7. ADMIN USER MANAGEMENT
+        // ==================================================
+
+        async function loadUsers() {
+          const button = document.getElementById('loadUsersBtn');
+          const table = document.getElementById('usersTable');
+          const message = document.getElementById('usersMessage');
+          const totalUsers = document.getElementById('totalUsers');
+
+          button.disabled = true;
+          message.textContent = 'Loading users...';
+          table.innerHTML = '';
+
+          try {
+            const data = await api('/api/admin/users');
+
+            const userList = data.users || [];
+
+            totalUsers.textContent = data.totalUsers ?? userList.length;
+
+            if (userList.length === 0) {
+              const row = document.createElement('tr');
+              const cell = document.createElement('td');
+
+              cell.colSpan = 4;
+              cell.className = 'py-4 muted';
+              cell.textContent = 'No registered users found.';
+
+              row.appendChild(cell);
+              table.appendChild(row);
+
+              message.textContent = 'No registered users are available.';
+
+              return;
+            }
+
+            userList.forEach((user) => {
+              const row = document.createElement('tr');
+              row.className = 'border-b border-gray-800';
+
+              const name = document.createElement('td');
+              name.className = 'py-3 pr-3';
+              name.textContent = user.name || '-';
+
+              const email = document.createElement('td');
+              email.className = 'py-3 pr-3';
+              email.textContent = user.email || '-';
+
+              const role = document.createElement('td');
+              role.className = 'py-3 pr-3';
+
+              const roleBadge = document.createElement('span');
+
+              roleBadge.className =
+                user.role === 'admin'
+                  ? 'text-red-400 font-bold'
+                  : 'text-green-400 font-bold';
+
+              roleBadge.textContent = String(
+                user.role || 'unknown'
+              ).toUpperCase();
+
+              role.appendChild(roleBadge);
+
+              const joined = document.createElement('td');
+              joined.className = 'py-3 muted';
+
+              joined.textContent = user.createdAt
+                ? new Date(user.createdAt).toLocaleDateString()
+                : '-';
+
+              row.append(name, email, role, joined);
+
+              table.appendChild(row);
+            });
+
+            message.textContent = 'User list updated successfully.';
+          } catch (error) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+
+            cell.colSpan = 4;
+            cell.className = 'py-4 text-red-400';
+            cell.textContent = error.message;
+
+            row.appendChild(cell);
+            table.appendChild(row);
+
+            message.textContent = 'Unable to load registered users.';
+          } finally {
+            button.disabled = false;
+          }
+        }
+
+        // ==================================================
+        // 8. CHAT MODERATION
+        // ==================================================
+
+        async function loadAdminChat() {
+          const button = document.getElementById('loadChatBtn');
+          const container = document.getElementById('adminChatList');
+          const total = document.getElementById('totalChatMessages');
+          const message = document.getElementById('chatModerationMessage');
+
+          button.disabled = true;
+          message.textContent = 'Loading chat messages...';
+
+          container.innerHTML = '';
+
+          try {
+            const data = await api('/api/admin/chat');
+
+            const messages = data.messages || [];
+
+            total.textContent = data.totalMessages ?? messages.length;
+
+            if (messages.length === 0) {
+              const empty = document.createElement('p');
+
+              empty.className = 'muted text-sm';
+              empty.textContent = 'No chat messages found.';
+
+              container.appendChild(empty);
+
+              message.textContent = 'No recent chat messages.';
+
+              return;
+            }
+
+            messages.forEach((chat) => {
+              const card = document.createElement('div');
+
+              card.className =
+                'border border-gray-700 rounded-xl p-4 bg-black/20';
+
+              const top = document.createElement('div');
+
+              top.className =
+                'flex justify-between items-start gap-3 flex-wrap';
+
+              const sender = document.createElement('div');
+
+              const name = document.createElement('p');
+
+              name.className = 'font-bold text-green-400';
+
+              name.textContent = chat.name || 'Unknown Fan';
+
+              const date = document.createElement('p');
+
+              date.className = 'text-xs muted mt-1';
+
+              const parsedDate = chat.createdAt
+                ? new Date(chat.createdAt)
+                : null;
+
+              date.textContent =
+                parsedDate && !Number.isNaN(parsedDate.getTime())
+                  ? parsedDate.toLocaleString()
+                  : 'Date unavailable';
+
+              sender.append(name, date);
+
+              const deleteButton = document.createElement('button');
+
+              deleteButton.className = 'delete-btn';
+              deleteButton.textContent = 'Delete Message';
+
+              deleteButton.addEventListener('click', async () => {
+                const confirmed = window.confirm(
+                  'Are you sure you want to delete this chat message?'
+                );
+
+                if (!confirmed) return;
+
+                deleteButton.disabled = true;
+                deleteButton.textContent = 'Deleting...';
+
+                try {
+                  await api(`/api/admin/chat/${encodeURIComponent(chat.id)}`, {
+                    method: 'DELETE',
+                  });
+
+                  message.textContent = 'Chat message deleted successfully.';
+
+                  await loadAdminChat();
+                } catch (error) {
+                  message.textContent =
+                    'Unable to delete message: ' + error.message;
+
+                  deleteButton.disabled = false;
+                  deleteButton.textContent = 'Delete Message';
+                }
+              });
+
+              top.append(sender, deleteButton);
+
+              const chatText = document.createElement('p');
+
+              chatText.className =
+                'text-sm text-gray-200 mt-4 whitespace-pre-wrap break-words';
+
+              chatText.textContent = chat.text || '';
+
+              card.append(top, chatText);
+
+              container.appendChild(card);
+            });
+
+            message.textContent = 'Chat messages loaded successfully.';
+          } catch (error) {
+            total.textContent = '0';
+
+            const errorText = document.createElement('p');
+
+            errorText.className = 'text-sm text-red-400';
+            errorText.textContent = error.message;
+
+            container.appendChild(errorText);
+
+            message.textContent = 'Unable to load chat messages.';
+          } finally {
+            button.disabled = false;
+          }
+        }
+
+        // ==================================================
+        // 9. SIMULATE ONE BALL
+        // ==================================================
+
+        document
+          .getElementById('simulateBtn')
+          .addEventListener('click', async () => {
+            const button = document.getElementById('simulateBtn');
+
+            const message = document.getElementById('actionMessage');
+
+            button.disabled = true;
+            message.textContent = 'Simulating delivery...';
+
+            try {
+              await api('/api/matches/demo/simulate', {
+                method: 'POST',
+              });
+
+              message.textContent = 'Delivery simulated successfully.';
+
+              await loadScore();
+            } catch (error) {
+              message.textContent = error.message;
+            } finally {
+              button.disabled = false;
+            }
+          });
+
+        // ==================================================
+        // 10. REFRESH BUTTONS
+        // ==================================================
+
+        document
+          .getElementById('refreshBtn')
+          .addEventListener('click', loadScore);
+
+        document
+          .getElementById('loadUsersBtn')
+          .addEventListener('click', loadUsers);
+
+        document
+          .getElementById('loadChatBtn')
+          .addEventListener('click', loadAdminChat);
+
+        // ==================================================
+        // 11. SOCKET.IO CONNECTION
+        // ==================================================
+
+        const socket = io({
+          transports: ['websocket'],
+          timeout: 20000,
+          reconnection: true,
+          reconnectionAttempts: Infinity,
+          reconnectionDelay: 1000,
+
+          query: {
+            matchId: 'demo',
+            since: '0',
+          },
+        });
+
+        // LIVE SCOREBOARD
+
+        socket.on('scoreboard', (event) => {
+          if (event.scoreboard) {
+            updateScoreboard(event.scoreboard);
+          }
+        });
+
+        // NEW BALL
+
+        socket.on('ball', () => {
+          loadScore();
+        });
+
+        // INNINGS BREAK
+
+        socket.on('innings_break', (event) => {
+          document.getElementById('matchStatus').textContent = 'Innings Break';
+
+          if (event.scoreboard) {
+            updateScoreboard(event.scoreboard);
+          }
+        });
+
+        // SECOND INNINGS
+
+        socket.on('innings_started', (event) => {
+          if (event.scoreboard) {
+            updateScoreboard(event.scoreboard);
+          }
+        });
+
+        // MATCH ENDED
+
+        socket.on('match_ended', (event) => {
+          document.getElementById('matchStatus').textContent =
+            event.result || 'Match Ended';
+
+          if (event.scoreboard) {
+            updateScoreboard(event.scoreboard);
+          }
+        });
+
+        // MATCH RESTARTED
+
+        socket.on('match_restarted', (event) => {
+          if (event.scoreboard) {
+            updateScoreboard(event.scoreboard);
+          }
+        });
+
+        // CHAT MESSAGE DELETED
+
+        socket.on('chat_deleted', (event) => {
+          loadAdminChat();
+        });
+
+        // SOCKET CONNECTED
+
+        socket.on('connect', () => {
+          loadScore();
+        });
+
+        // SOCKET ERROR
+
+        socket.on('connect_error', (error) => {
+          document.getElementById('actionMessage').textContent =
+            'Live connection error: ' + error.message;
+        });
+
+        // ==================================================
+        // 12. INITIAL DATA LOADING
+        // ==================================================
+
+        loadScore();
+        loadUsers();
+        loadAdminChat();
+      }
+    </script>
+  </body>
+</html>
