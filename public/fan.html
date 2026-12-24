@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Krikbuzz Live - Fan Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+
+    <style>
+      body {
+        background: #080d0b;
+        color: white;
+        min-height: 100vh;
+      }
+
+      .page-section {
+        display: none;
+      }
+
+      .page-section.active-section {
+        display: block;
+      }
+
+      .nav-item.active {
+        color: #4ade80;
+        border-color: #4ade80;
+      }
+
+      .ball-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #26332c;
+        font-weight: bold;
+        margin: 3px;
+      }
+
+      .ball-pill.four {
+        background: #2563eb;
+      }
+      .ball-pill.six {
+        background: #16a34a;
+      }
+      .ball-pill.wicket {
+        background: #dc2626;
+      }
+      .ball-pill.dot {
+        background: #374151;
+      }
+
+      .commentary-item,
+      .chat-message,
+      .leaderboard-item {
+        padding: 13px;
+        margin-bottom: 10px;
+        border: 1px solid #27352d;
+        border-radius: 12px;
+        background: #121a15;
+      }
+
+      .prediction-option {
+        padding: 12px 18px;
+        border: 1px solid #3a4a40;
+        border-radius: 10px;
+        margin: 5px;
+        background: #17231b;
+      }
+
+      .prediction-option.selected {
+        background: #15803d;
+        border-color: #4ade80;
+      }
+
+      .prediction-option:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .your-rank-card {
+        border-color: #4ade80;
+        background: #14251a;
+      }
+
+      .own-message {
+        border-color: #16a34a;
+      }
+
+      .empty-state {
+        padding: 24px;
+        text-align: center;
+        color: #9ca3af;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- AUTH SCREEN: compatibility / fallback -->
+    <section
+      id="authScreen"
+      class="hidden min-h-screen flex items-center justify-center p-5"
+    >
+      <div
+        class="w-full max-w-md bg-[#121a15] rounded-2xl p-6 border border-gray-700"
+      >
+        <h2 class="text-2xl font-bold text-green-400 mb-2">Krikbuzz Live</h2>
+        <p class="text-gray-400 mb-5">Fan Login</p>
+
+        <form id="loginForm" class="space-y-3">
+          <input
+            id="loginEmail"
+            type="email"
+            placeholder="Email"
+            class="w-full p-3 rounded-lg bg-black border border-gray-700"
+            required
+          />
+          <input
+            id="loginPassword"
+            type="password"
+            placeholder="Password"
+            class="w-full p-3 rounded-lg bg-black border border-gray-700"
+            required
+          />
+          <button
+            type="submit"
+            class="w-full bg-green-500 text-black p-3 rounded-lg font-bold"
+          >
+            Login to Krikbuzz
+          </button>
+        </form>
+
+        <form id="signupForm" class="hidden space-y-3 mt-4">
+          <input
+            id="signupName"
+            type="text"
+            placeholder="Name"
+            class="w-full p-3 rounded-lg bg-black border border-gray-700"
+            required
+          />
+          <input
+            id="signupEmail"
+            type="email"
+            placeholder="Email"
+            class="w-full p-3 rounded-lg bg-black border border-gray-700"
+            required
+          />
+          <input
+            id="signupPassword"
+            type="password"
+            placeholder="Password"
+            class="w-full p-3 rounded-lg bg-black border border-gray-700"
+            required
+          />
+          <button
+            type="submit"
+            class="w-full bg-green-500 text-black p-3 rounded-lg font-bold"
+          >
+            Create Account
+          </button>
+        </form>
+
+        <div id="loginTab" class="hidden"></div>
+        <div id="signupTab" class="hidden"></div>
+        <p id="authError" class="text-red-400 mt-3"></p>
+      </div>
+    </section>
+
+    <!-- MAIN FAN DASHBOARD -->
+    <div id="appScreen">
+      <!-- HEADER -->
+      <header class="sticky top-0 z-20 bg-[#101812] border-b border-gray-800">
+        <div
+          class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center"
+        >
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold">
+              <span class="text-green-400">Krikbuzz</span> Live
+            </h1>
+            <p class="text-xs text-gray-400">Fan Match Centre</p>
+          </div>
+
+          <div class="text-right">
+            <p id="headerUserName" class="font-semibold text-sm">Fan</p>
+            <p id="headerUserRole" class="text-xs text-green-400">FAN</p>
+            <button id="logoutBtn" class="text-xs text-red-400 mt-1">
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONNECTION STATUS -->
+      <div
+        id="connectionBanner"
+        class="hidden bg-red-900/40 border-b border-red-700 px-4 py-2 text-center text-sm"
+      >
+        <span id="connectionText">Connection lost... Reconnecting</span>
+      </div>
+
+      <main class="max-w-6xl mx-auto px-4 py-6 pb-28">
+        <!-- LIVE PAGE -->
+        <section id="liveSection" class="page-section active-section">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <p class="text-green-400 text-xs font-bold tracking-widest">
+                LIVE MATCH
+              </p>
+              <h2 class="text-2xl font-bold mt-1">T20 Match Centre</h2>
+            </div>
+            <span
+              class="bg-green-500/10 text-green-400 border border-green-500/30 rounded-full px-3 py-1 text-xs"
+            >
+              ● LIVE
+            </span>
+          </div>
+
+          <!-- SCOREBOARD -->
+          <div
+            class="bg-gradient-to-br from-[#173c28] to-[#101812] border border-green-800 rounded-2xl p-6"
+          >
+            <div class="flex justify-between text-sm text-gray-300">
+              <span id="battingTeam">India</span>
+              <span>vs</span>
+              <span id="bowlingTeam">Australia</span>
+            </div>
+
+            <div class="text-center py-7">
+              <p id="scoreValue" class="text-5xl sm:text-6xl font-extrabold">
+                0/0
+              </p>
+              <p class="text-gray-300 mt-2">
+                Overs: <span id="oversValue">0.0</span>
+              </p>
+            </div>
+
+            <div
+              class="grid grid-cols-3 gap-3 text-center border-t border-white/10 pt-4"
+            >
+              <div>
+                <p class="text-xs text-gray-400">Run Rate</p>
+                <p id="runRateValue" class="text-xl font-bold">0.00</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Wickets</p>
+                <p id="wicketsValue" class="text-xl font-bold">0</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Balls</p>
+                <p id="scorecardBalls" class="text-xl font-bold">0</p>
+              </div>
+            </div>
+          </div>
+
+          <p id="scoreStatus" class="text-xs text-gray-400 mt-3 text-center">
+            Waiting for live match data...
+          </p>
+
+          <!-- LAST BALLS -->
+          <div class="bg-[#121a15] rounded-2xl p-5 mt-5 border border-gray-800">
+            <h3 class="font-bold mb-3">Last 6 Deliveries</h3>
+            <div id="lastBalls" class="flex flex-wrap">
+              <span class="ball-pill">-</span>
+              <span class="ball-pill">-</span>
+              <span class="ball-pill">-</span>
+              <span class="ball-pill">-</span>
+              <span class="ball-pill">-</span>
+              <span class="ball-pill">-</span>
+            </div>
+          </div>
+
+          <!-- COMMENTARY -->
+          <div class="bg-[#121a15] rounded-2xl p-5 mt-5 border border-gray-800">
+            <h3 class="font-bold mb-4">🤖 AI Live Commentary</h3>
+            <div id="commentaryFeed">
+              <div class="empty-state">Waiting for commentary...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCORECARD PAGE -->
+        <section id="scorecardSection" class="page-section">
+          <h2 class="text-2xl font-bold mb-5">Match Scorecard</h2>
+
+          <div class="bg-[#121a15] rounded-2xl border border-gray-800 p-5 mb-5">
+            <p class="text-gray-400 text-sm">Current Score</p>
+            <p id="scorecardScore" class="text-4xl font-bold mt-2">0/0</p>
+            <p class="text-gray-400 mt-2">
+              Overs: <span id="scorecardOvers">0.0</span>
+            </p>
+            <p class="text-gray-400">
+              Run Rate: <span id="scorecardRate">0.00</span>
+            </p>
+            <p class="text-gray-400">
+              Wickets: <span id="scorecardWickets">0</span>
+            </p>
+          </div>
+
+          <div class="bg-[#121a15] rounded-2xl border border-gray-800 p-5">
+            <h3 class="font-bold mb-4">Ball-by-Ball Details</h3>
+            <div id="scorecardFeed">
+              <div class="empty-state">No deliveries yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PREDICTIONS PAGE -->
+        <section id="predictionsSection" class="page-section">
+          <h2 class="text-2xl font-bold mb-2">Predict the Over</h2>
+          <p class="text-gray-400 text-sm mb-5">
+            Predict the total runs in the next over.
+          </p>
+
+          <div class="bg-[#121a15] border border-gray-800 rounded-2xl p-6">
+            <p class="text-gray-400 text-sm">Next Over</p>
+            <p
+              id="nextOverNumber"
+              class="text-4xl font-bold text-green-400 mt-1"
+            >
+              1
+            </p>
+
+            <div class="mt-5">
+              <p class="text-sm text-gray-300">
+                Prediction countdown:
+                <span id="predictionTimer" class="font-bold text-yellow-400"
+                  >15</span
+                >s
+              </p>
+            </div>
+
+            <div class="mt-5 flex flex-wrap">
+              <button class="prediction-option" data-bucket="0-5">0–5</button>
+              <button class="prediction-option" data-bucket="6-10">6–10</button>
+              <button class="prediction-option" data-bucket="11-15">
+                11–15
+              </button>
+              <button class="prediction-option" data-bucket="16-20">
+                16–20
+              </button>
+              <button class="prediction-option" data-bucket="21+">21+</button>
+            </div>
+
+            <p id="predictionStatus" class="text-sm text-green-400 mt-4">
+              Choose your prediction before the over begins!
+            </p>
+
+            <p id="predictionPageStatus" class="text-sm text-gray-400 mt-2">
+              Waiting for your prediction...
+            </p>
+          </div>
+        </section>
+
+        <!-- LEADERBOARD PAGE -->
+        <section id="leaderboardSection" class="page-section">
+          <h2 class="text-2xl font-bold mb-5">🏆 Leaderboard</h2>
+
+          <div class="grid grid-cols-3 gap-3 mb-5 text-center">
+            <div class="bg-[#17231b] p-3 rounded-xl">
+              <p class="text-xs text-gray-400">1st Place</p>
+              <p id="firstName" class="font-bold mt-2">-</p>
+              <p id="firstPoints" class="text-green-400 text-sm">0</p>
+            </div>
+            <div class="bg-[#17231b] p-3 rounded-xl">
+              <p class="text-xs text-gray-400">2nd Place</p>
+              <p id="secondName" class="font-bold mt-2">-</p>
+              <p id="secondPoints" class="text-green-400 text-sm">0</p>
+            </div>
+            <div class="bg-[#17231b] p-3 rounded-xl">
+              <p class="text-xs text-gray-400">3rd Place</p>
+              <p id="thirdName" class="font-bold mt-2">-</p>
+              <p id="thirdPoints" class="text-green-400 text-sm">0</p>
+            </div>
+          </div>
+
+          <div
+            id="yourRankCard"
+            class="hidden bg-[#14251a] border border-green-700 rounded-xl p-4 mb-5"
+          >
+            <p class="text-sm text-gray-400">Your Rank</p>
+            <p id="yourRank" class="text-2xl font-bold text-green-400">-</p>
+            <p id="yourPoints" class="text-sm text-gray-300">0 Points</p>
+          </div>
+
+          <div id="leaderboardList"></div>
+        </section>
+
+        <!-- CHAT PAGE -->
+        <section id="chatSection" class="page-section">
+          <h2 class="text-2xl font-bold mb-2">💬 Fan Chat</h2>
+          <p class="text-gray-400 text-sm mb-5">Share your match reactions.</p>
+
+          <div
+            id="chatMessages"
+            class="bg-[#121a15] border border-gray-800 rounded-2xl p-4 h-96 overflow-y-auto mb-4"
+          >
+            <div class="empty-state">No chats yet, be first to cheer!</div>
+          </div>
+
+          <form id="chatForm" class="flex gap-2">
+            <input
+              id="chatInput"
+              type="text"
+              maxlength="300"
+              placeholder="Write your message..."
+              class="min-w-0 flex-1 bg-[#17231b] border border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-green-500"
+              required
+            />
+
+            <button
+              type="submit"
+              class="bg-green-500 text-black font-bold rounded-xl px-5"
+            >
+              Send
+            </button>
+          </form>
+
+          <p id="chatError" class="text-red-400 text-sm mt-2"></p>
+        </section>
+
+        <!-- ASK AI PAGE -->
+        <section id="askSection" class="page-section">
+          <h2 class="text-2xl font-bold mb-2">🤖 Ask the Match</h2>
+          <p class="text-gray-400 text-sm mb-5">
+            Ask questions about the live match.
+          </p>
+
+          <div class="bg-[#121a15] border border-gray-800 rounded-2xl p-5">
+            <div class="flex flex-wrap gap-2 mb-5">
+              <button
+                class="suggestion-chip bg-[#203127] px-3 py-2 rounded-lg text-xs"
+                data-question="What is the current score?"
+              >
+                Current score
+              </button>
+
+              <button
+                class="suggestion-chip bg-[#203127] px-3 py-2 rounded-lg text-xs"
+                data-question="How many overs have been completed?"
+              >
+                Overs completed
+              </button>
+
+              <button
+                class="suggestion-chip bg-[#203127] px-3 py-2 rounded-lg text-xs"
+                data-question="How is the match going?"
+              >
+                Match summary
+              </button>
+            </div>
+
+            <form id="askForm" class="space-y-3">
+              <textarea
+                id="askInput"
+                rows="3"
+                placeholder="Ask something about this match..."
+                class="w-full bg-black/40 border border-gray-700 rounded-xl p-4 outline-none focus:border-green-500"
+                required
+              ></textarea>
+
+              <div class="flex gap-2">
+                <button
+                  id="voiceBtn"
+                  type="button"
+                  class="bg-[#26352b] rounded-xl px-4 py-3"
+                >
+                  🎤
+                </button>
+
+                <button
+                  type="submit"
+                  class="flex-1 bg-green-500 text-black font-bold rounded-xl py-3"
+                >
+                  Ask AI
+                </button>
+              </div>
+            </form>
+
+            <p id="askError" class="text-red-400 text-sm mt-3"></p>
+
+            <div class="mt-5 bg-black/30 rounded-xl p-4">
+              <p class="text-xs text-green-400 font-bold mb-2">AI ANSWER</p>
+              <p id="aiAnswer" class="text-sm text-gray-200">
+                Your match assistant is ready. Ask a question!
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- MISSED BALLS NOTIFICATION -->
+      <div
+        id="missedBallsPopup"
+        class="hidden fixed bottom-24 left-4 right-4 z-30 bg-green-900 border border-green-500 rounded-xl p-4 text-center"
+      >
+        Recovered <span id="missedBallsCount">0</span> missed deliveries.
+      </div>
+
+      <!-- BOTTOM NAVIGATION -->
+      <nav
+        id="bottomNav"
+        class="fixed bottom-0 left-0 right-0 z-20 bg-[#101812] border-t border-gray-800"
+      >
+        <div class="max-w-4xl mx-auto grid grid-cols-6">
+          <button
+            data-page="live"
+            class="nav-item active flex flex-col items-center py-3 text-xs border-t-2 border-transparent"
+          >
+            <span class="text-xl">🏏</span>Live
+          </button>
+
+          <button
+            data-page="scorecard"
+            class="nav-item flex flex-col items-center py-3 text-xs border-t-2 border-transparent"
+          >
+            <span class="text-xl">📊</span>Score
+          </button>
+
+          <button
+            data-page="predictions"
+            class="nav-item flex flex-col items-center py-3 text-xs border-t-2 border-transparent"
+          >
+            <span class="text-xl">🎯</span>Predict
+          </button>
+
+          <button
+            data-page="leaderboard"
+            class="nav-item flex flex-col items-center py-3 text-xs border-t-2 border-transparent"
+          >
+            <span class="text-xl">🏆</span>Rank
+          </button>
+
+          <button
+            data-page="chat"
+            class="nav-item flex flex-col items-center py-3 text-xs border-t-2 border-transparent"
+          >
+            <span class="text-xl">💬</span>Chat
+          </button>
+
+          <button
+            data-page="ask"
+            class="nav-item flex flex-col items-center py-3 text-xs border-t-2 border-transparent"
+          >
+            <span class="text-xl">🤖</span>Ask AI
+          </button>
+        </div>
+      </nav>
+
+      <!-- APP SCRIPT -->
+      <script src="/app.js"></script>
+    </div>
+  </body>
+</html>
