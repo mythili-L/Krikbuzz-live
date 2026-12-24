@@ -150,6 +150,8 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo
+# Krikbuzz runtime data
+data/*.json
 
 # Nx (https://nx.dev/)
 .nx/cache
