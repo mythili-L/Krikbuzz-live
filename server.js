@@ -160,6 +160,27 @@ async function initializeDemoUsers() {
 
   console.log('Demo Admin and Fan accounts initialized.');
 }
+async function initializeProductionAdmin() {
+  const name = process.env.ADMIN_NAME;
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!name || !email || !password) {
+    throw new Error('Production Admin credentials are missing.');
+  }
+
+  const existing = users.find(
+    (user) => user.email.toLowerCase() === email.toLowerCase()
+  );
+
+  if (existing && existing.role !== 'admin') {
+    throw new Error('Admin email already belongs to a non-admin account.');
+  }
+
+  await ensureDemoUser(name, email, password, 'admin');
+
+  console.log('Production Admin account initialized.');
+}
 
 // ======================================================
 // 4. MATCH INITIALIZATION
@@ -1959,7 +1980,9 @@ function startSimulator() {
 // ======================================================
 
 async function startServer() {
-  if (process.env.NODE_ENV !== 'production') {
+  if (process.env.NODE_ENV === 'production') {
+    await initializeProductionAdmin();
+  } else {
     await initializeDemoUsers();
   }
 
